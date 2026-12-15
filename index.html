@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Timer SMR — Escola de Lutas</title>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+:root{--blue:#0875ff;--red:#f22b36;--green:#19df52;--gold:#ffc928;--bg:#050914;--panel:#101b2e;--line:#284462}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#142c50,#050914 70%);color:#fff;font-family:Arial,sans-serif}
+header{display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--line)}.logo{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--red),var(--blue));border:3px solid white;font-weight:900}.brand{font-size:clamp(17px,3vw,25px);font-weight:900}.brand small{display:block;color:#9ab9e2;font-size:10px;letter-spacing:2px;margin-top:4px}
+main{max-width:1250px;margin:auto;padding:16px;display:grid;grid-template-columns:1.4fr 1fr;gap:16px}.panel{background:linear-gradient(145deg,#0c1728,#101e34);border:1px solid var(--line);border-radius:18px;padding:18px}
+.display{text-align:center;display:flex;flex-direction:column;justify-content:center;min-height:500px}.round{background:linear-gradient(90deg,#a80019,var(--red));padding:10px 24px;border-radius:28px;font-size:clamp(18px,3vw,30px);font-weight:900;align-self:center}.phase{margin:18px auto 8px;background:var(--green);color:#041207;padding:10px 24px;border-radius:28px;font-weight:900;align-self:center}.clock{font-size:clamp(76px,15vw,170px);font-weight:900;line-height:1.05;text-shadow:0 0 22px #fff2}.status{color:#9ab9e2;letter-spacing:3px;font-weight:bold}.next{margin:18px auto;padding:12px;border:1px solid #47698d;border-radius:14px;font-size:20px;max-width:330px}.next b{color:var(--red)}.scores{display:flex;justify-content:center;gap:10px}.scores button{background:#08172b;color:#fff;border:2px solid var(--blue);border-radius:12px;padding:10px 18px;font-weight:bold;font-size:20px}.scores button+button{border-color:var(--red)}
+h2{margin:0 0 14px}.pair{padding:12px;background:#071326;border:1px solid var(--line);border-radius:12px;margin-bottom:12px}.pair strong{display:block;margin-bottom:6px}.code{font-size:25px;font-weight:900;letter-spacing:3px;color:#70b5ff}.muted{color:#93afd0;font-size:13px}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field{background:#071326;border:1px solid var(--line);border-radius:11px;padding:10px}.field label{display:block;color:#9ab9e2;font-size:12px;margin-bottom:6px}.field input{width:100%;background:transparent;color:#fff;border:0;font-size:22px;font-weight:bold;outline:0}.btns{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}.btn{border:0;border-radius:12px;padding:13px;font-weight:900;font-size:17px;cursor:pointer}.green{background:var(--green);color:#06130a}.yellow{background:var(--gold);color:#1b1600}.red{background:var(--red);color:#fff}.blue{background:#1c3a60;color:white}.connect{display:flex;gap:8px}.connect input{min-width:0;flex:1;background:#071326;color:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:18px}.connstatus{color:#8fffa7;font-weight:bold;margin-top:7px}
+.tv main{grid-template-columns:1fr}.tv .remote{display:none}.tv .display{min-height:85vh}.tv header{padding:8px 16px}.tv .clock{font-size:clamp(100px,20vw,230px)}
+@media(max-width:800px){main{grid-template-columns:1fr;padding:9px}.display{min-height:380px}.panel{padding:13px}.clock{font-size:clamp(75px,21vw,125px)}}
+</style></head>
+<body>
+<header><div class="logo">SMR</div><div class="brand">ESCOLA DE LUTAS<small>SENSEI MARCOS ROBERTO · TIMER DE TREINO</small></div></header>
+<main>
+<section class="panel display">
+<div class="round" id="roundTxt">ROUND 1 / 5</div><div class="phase" id="phaseTxt">● TREINO</div>
+<div class="clock" id="clock">02:00</div><div class="status" id="status">PRONTO</div>
+<div class="next">PRÓXIMO: <b id="next">DESCANSO 00:30</b></div>
+<div class="scores"><button onclick="addScore('azul')">AZUL <span id="azul">0</span> +</button><button onclick="addScore('vermelho')">VERMELHO <span id="vermelho">0</span> +</button></div>
+</section>
+<section class="panel remote">
+<h2>Controle remoto</h2>
+<div class="pair"><strong>1. TV: compartilhe este código com o celular</strong><div class="code" id="tvCode">Conectando…</div><div class="muted">Abra o Timer SMR no Chrome da TV e escolha “Tela da TV”.</div><div class="connstatus" id="tvStatus"></div></div>
+<div class="pair"><strong>2. Celular: conecte ao código da TV</strong><div class="connect"><input id="peerCode" placeholder="Código mostrado na TV"><button class="btn blue" onclick="connectPhone()">Conectar</button></div><div class="connstatus" id="phoneStatus"></div></div>
+<div class="row">
+<div class="field"><label>Treino (segundos)</label><input id="work" type="number" value="120" min="1"></div>
+<div class="field"><label>Descanso (segundos)</label><input id="rest" type="number" value="30" min="0"></div>
+</div><div class="field" style="margin-top:10px"><label>Rounds</label><input id="rounds" type="number" value="5" min="1"></div>
+<div class="btns"><button class="btn green" onclick="sendCmd('start')">▶ Iniciar</button><button class="btn yellow" onclick="sendCmd('pause')">Ⅱ Pausar</button><button class="btn red" onclick="sendCmd('reset')">↻ Reiniciar</button><button class="btn blue" onclick="sendCmd('next')">Próximo round</button></div>
+<div class="btns"><button class="btn blue" onclick="sendCmd('tv')">▣ Tela da TV</button><button class="btn blue" onclick="sendCmd('sound')">🔊 Som liga/desliga</button></div>
+<p class="muted">O timer e os comandos são sincronizados pelo canal de conexão PeerJS. Ambos os aparelhos precisam de internet. Para uso real, publique esta página em hospedagem HTTPS.</p>
+</section></main>
+<script>
+let peer,conn=null,role='tv',work=120,rest=30,rounds=5,round=1,left=120,training=true,running=false,scoreA=0,scoreB=0,sound=true,tickHandle=null;
+const $=id=>document.getElementById(id);
+function code(){return 'SMR'+Math.random().toString(36).slice(2,7).toUpperCase()}
+function init(){let id=code();peer=new Peer(id);peer.on('open',()=>{$('tvCode').textContent=id;$('tvStatus').textContent='Código pronto para parear';});peer.on('connection',c=>{conn=c;role='tv';bind(c);$('tvStatus').textContent='Celular conectado ✓';sendState()});peer.on('error',e=>{$('tvStatus').textContent='Conexão: '+e.type})}
+function bind(c){c.on('data',data=>{if(data.type==='cmd')apply(data.cmd,data.values);if(data.type==='state')stateIn(data.state)});c.on('close',()=>{$('tvStatus').textContent='Celular desconectado';conn=null})}
+function connectPhone(){let id=$('peerCode').value.trim().toUpperCase();if(!id)return;conn=peer.connect(id);role='phone';conn.on('open',()=>{bind(conn);$('phoneStatus').textContent='Conectado à TV ✓';sendState()});conn.on('error',()=>{$('phoneStatus').textContent='Não conectou. Confira o código.'})}
+function values(){return {work:Math.max(1,+$('work').value||120),rest:Math.max(0,+$('rest').value||30),rounds:Math.max(1,+$('rounds').value||5)}}
+function sendCmd(cmd){let v=values();if(conn&&conn.open)conn.send({type:'cmd',cmd,values:v});else if(role==='tv')apply(cmd,v);else $('phoneStatus').textContent='Conecte primeiro à TV.'}
+function apply(cmd,v){if(v){work=v.work;rest=v.rest;rounds=v.rounds}if(cmd==='start'){running=true;if(!tickHandle)tickHandle=setInterval(tick,1000)}if(cmd==='pause'){running=false;clearInterval(tickHandle);tickHandle=null}if(cmd==='reset'){running=false;clearInterval(tickHandle);tickHandle=null;round=1;training=true;left=work}if(cmd==='next'){round=Math.min(rounds,round+1);training=true;left=work}if(cmd==='tv')document.body.classList.toggle('tv');if(cmd==='sound')sound=!sound;render();sendState()}
+function tick(){if(!running)return;left--;if(left<=0){if(training){training=false;left=rest}else if(round>=rounds){running=false;clearInterval(tickHandle);tickHandle=null;left=0}else{round++;training=true;left=work}if(sound)beep()}render();sendState()}
+function beep(){try{let c=new AudioContext(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=850;g.gain.value=.12;o.start();o.stop(c.currentTime+.25)}catch(e){}}
+function addScore(team){if(team==='azul')scoreA++;else scoreB++;render();sendState()}
+function render(){$('clock').textContent=fmt(left);$('roundTxt').textContent=`ROUND ${round} / ${rounds}`;$('phaseTxt').textContent=training?'● TREINO':'● DESCANSO';$('phaseTxt').style.background=training?'var(--green)':'var(--gold)';$('phaseTxt').style.color=training?'#06130a':'#1b1600';$('status').textContent=running?'EM ANDAMENTO':left===0?'FINALIZADO':'PAUSADO / PRONTO';$('next').textContent=(training?'DESCANSO ':'TREINO ')+fmt(training?rest:work);$('azul').textContent=scoreA;$('vermelho').textContent=scoreB}
+function fmt(n){n=Math.max(0,Math.ceil(n));return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
+function sendState(){if(conn&&conn.open)conn.send({type:'state',state:{work,rest,rounds,round,left,training,running,scoreA,scoreB,sound}})}
+function stateIn(s){work=s.work;rest=s.rest;rounds=s.rounds;round=s.round;left=s.left;training=s.training;running=s.running;scoreA=s.scoreA;scoreB=s.scoreB;sound=s.sound;render()}
+init();render();
+</script></body></html>

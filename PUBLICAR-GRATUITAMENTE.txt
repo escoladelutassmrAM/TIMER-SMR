@@ -1,0 +1,23 @@
+TIMER SMR — pacote preparado para publicação gratuita
+
+Arquivos:
+- index.html: protótipo web com timer e pareamento TV/celular via PeerJS.
+- PUBLICAR-GRATUITAMENTE.txt: instruções de publicação no GitHub Pages.
+
+Publicação pelo GitHub Pages:
+1. Entre em github.com e crie uma conta, caso ainda não tenha.
+2. Crie um repositório novo chamado timer-smr (pode ser público).
+3. Envie o arquivo index.html para a raiz do repositório.
+4. Abra Settings > Pages.
+5. Em Build and deployment, escolha Deploy from a branch.
+6. Selecione a branch main e a pasta /(root), e salve.
+7. Aguarde a publicação. O GitHub mostrará um endereço HTTPS no formato https://SEU-USUARIO.github.io/timer-smr/
+8. Abra esse endereço no Chrome da TV e também no celular.
+9. Na TV, anote o código de pareamento; no celular, digite o código e toque Conectar.
+
+Importante:
+- Este é um protótipo inicial; teste a conexão, som e comportamento na TV e no celular antes de usar em aulas/competições.
+- Os dois dispositivos precisam estar conectados à internet.
+- O pareamento usa PeerJS e um serviço público de sinalização. Para uma versão mais estável e com maior controle de privacidade, o próximo passo seria configurar um servidor próprio.
+- Ainda não existe URL pública criada neste projeto: a publicação exige que o proprietário faça o login e envie os arquivos para a conta de hospedagem.
+- A arte de apresentação não é uma captura real do aplicativo nem indica um domínio já registrado.
